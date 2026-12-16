@@ -1,0 +1,156 @@
+# ============ 实例：第一章「求是书院」1897-1901 ============
+# 由已锁定的数值设计回填，可直接跑通：
+#   py scripts/gen_tables.py --config examples/chapter1.yaml --out ./out_ch1
+#   py scripts/sim_check.py  --config examples/chapter1.yaml
+
+chapter:
+  name: 第一章·求是书院（1897-1901）
+  output: ./out_ch1
+  art_dir: null                 # 指向立绘目录后 xlsx 自动嵌缩略图，如 E:/.../素材/怪物立绘
+
+semantics:
+  attrs: [中学, 西学]
+  hp_name: 心气
+  ap_name: 学力
+  currency_name: 声望
+  hidden_name: 胆识
+  era_label: 时局
+  item_name: 膳堂饭团
+
+formulas:
+  defense_factor: 0.7
+  aoe_ratio: 0.7
+  monster:
+    hp_base: 14
+    hp_per_lv: 4
+    atk_base: 2
+    atk_per_lv: 2
+    elite_hp_mult: 1.9
+    elite_atk_mult: 1.1
+    boss_hp_mult: 1.7
+    boss_atk_mult: 1.1
+    boss_level: cap
+  aoe_cooldown: 3
+  dual_compensation:
+    normal_hp_mult: 1.5
+    elite_hp_mult: 1.3
+    boss_extra: null
+
+encounter_scale:
+  normal: "1-2"
+  elite: 1
+  boss: "1-2"
+
+protagonist:
+  name: 许听澜
+  level_cap: 10
+  hp: { base: 30, per_lv: 5 }
+  ap_per_cycle: 4
+  choose_focus: true
+  lines:
+    - { name: 中学主修, main: 中学, main_at0: 4, main_per_lv: 2,
+        sub: 西学, sub_at0: 3, sub_per_lv: 1 }
+    - { name: 西学主修, main: 西学, main_at0: 4, main_per_lv: 2,
+        sub: 中学, sub_at0: 3, sub_per_lv: 1 }
+  moves:
+    - { name: 中学攻, attr: 中学, mult: 1.0, cost: 0, target: single }
+    - { name: 西学攻, attr: 西学, mult: 0.7, cost: 1, target: all }
+    - { name: 求是之问, attr: both, mult: 2.0, cost: ultimate, target: single, true_damage: true }
+
+companion:
+  name: 阿声
+  join_year: 1899
+  join_lv: 4
+  hp: { at_join: 40, per_lv: 4 }
+  ap_per_cycle: 3
+  stats:
+    - { attr: 西学, at_join: 10, per_lv: 2 }
+    - { attr: 中学, at_join: 3,  per_lv: 1 }   # 修法C：每级+1（铁律1的教训）
+  moves:
+    - { name: 中学攻, attr: 中学, mult: 1.0, cost: 0, target: single }
+    - { name: 西学攻, attr: 西学, mult: 1.3, cost: 1, target: single }
+
+battle_item:
+  name: 膳堂饭团
+  per_battle: 2
+  heal: 25
+
+level_rhythm:
+  "1897": [1, 2]
+  "1898": [3, 4]
+  "1899": [5, 6]
+  "1900": [7, 8]
+  "1901": [9, 10]
+
+recovery_channels:
+  - "膳堂用饭：每旬回30%"
+  - "内院舍夜谈：心气+10"
+  - "家书剧情flag：单次+50%"
+
+monsters:
+  - { "no": 1,  name: "《英文初阶》",   type: 纸面, rarity: 普通, era: false, year: 1897, lv: 1, atk: xi,
+      skills: [], spec: "", room: 大殿·讲堂, reward: 学力+1, note: 教学怪，纯西学攻 }
+  - { "no": 2,  name: "《笔算数学》",   type: 纸面, rarity: 普通, era: false, year: 1897, lv: 1, atk: xi,
+      skills: [], spec: "", room: 大殿·讲堂, reward: 学力+1, note: 教学怪 }
+  - { "no": 3,  name: 时文课卷,         type: 纸面, rarity: 普通, era: false, year: 1897, lv: 2, atk: zhong,
+      skills: [], spec: "", room: 大殿·讲堂, reward: 声望+1, note: 八股时文，中学系练手怪 }
+  - { "no": 4,  name: 望课经义卷,       type: 纸面, rarity: 普通, era: false, year: 1897, lv: 2, atk: zhong,
+      skills: ["掉书袋：单体中学伤害×1.5"], spec: "", room: 大殿·讲堂, reward: 声望+1, note: 望日林启命题 }
+  - { "no": 5,  name: 起哄的旧学同窗,   type: 人形, rarity: 普通, era: false, year: 1897, lv: 2, atk: zhong,
+      skills: ["起哄：我方下回合攻击-20%"], spec: "", room: 膳堂, reward: 声望+1, note: 膳堂随机遭遇 }
+  - { "no": 6,  name: 退学潮传单,       type: 纸面, rarity: 普通, era: true,  year: 1898, lv: 3, atk: zhong,
+      skills: [], spec: "时局：伤害无视防御直扣心气", room: 仪门·告示壁, reward: "flag:留院抉择", note: 戊戌政变后贴出 }
+  - { "no": 7,  name: "《盛世危言》",   type: 纸面, rarity: 普通, era: false, year: 1898, lv: 3, atk: zhong,
+      skills: ["开眼看世界：单体中学伤害×1.5", "警世：群体中学伤害"], spec: "", room: 藏书楼, reward: 学力+1, note: 郑观应1894年作 }
+  - { "no": 8,  name: 落第老塾师,       type: 人形, rarity: 普通, era: false, year: 1898, lv: 3, atk: zhong,
+      skills: ["之乎者也：单体中学伤害"], spec: "听不懂：承受西学伤害减半", room: 庭院/膳堂, reward: 声望+1, note: 旧学型代表 }
+  - { "no": 9,  name: 蒙生课业,         type: 纸面, rarity: 普通, era: false, year: 1899, lv: 5, atk: zhong,
+      skills: [], spec: "", room: 外院新舍, reward: 声望+1, note: 辅导蒙生支线 }
+  - { "no": 10, name: "《英文进阶》",   type: 纸面, rarity: 普通, era: false, year: 1899, lv: 5, atk: xi,
+      skills: [], spec: "", room: 大殿·讲堂, reward: 学力+1, note: "" }
+  - { "no": 11, name: "《代数备旨》",   type: 纸面, rarity: 普通, era: false, year: 1899, lv: 5, atk: xi,
+      skills: ["混乱的译法：20%单体眩晕"], spec: "", room: 藏书楼, reward: 学力+1, note: 当年真实算学教本 }
+  - { "no": 12, name: 朔课西学卷,       type: 纸面, rarity: 普通, era: false, year: 1899, lv: 5, atk: xi,
+      skills: ["默书：单体西学伤害×1.5"], spec: "", room: 大殿·讲堂, reward: 声望+1, note: 朔日王令赓主持 }
+  - { "no": 13, name: 策论题·时务策问,  type: 纸面, rarity: 普通, era: false, year: 1899, lv: 5, atk: zhong,
+      skills: ["纵横议论：群体中学伤害"], spec: "", room: 大殿·讲堂, reward: 声望+2, note: 宋恕新学风 }
+  - { "no": 14, name: 刁难的蒙生,       type: 人形, rarity: 普通, era: false, year: 1899, lv: 5, atk: zhong,
+      skills: ["抬杠：单体中学伤害"], spec: "胜后解锁辅导flag", room: 外院新舍, reward: 声望+1, note: 输则声望-1 }
+  - { "no": 15, name: "《京报抄传》",   type: 纸面, rarity: 普通, era: true,  year: 1900, lv: 7, atk: zhong,
+      skills: [], spec: "时局：伤害无视防御直扣心气", room: 庭院, reward: 心气+10, note: 京城战报抄传 }
+  - { "no": 16, name: 惊惶的诸生,       type: 人形, rarity: 普通, era: true,  year: 1900, lv: 7, atk: zhong,
+      skills: ["噩耗：无视防御直扣心气5"], spec: "时局", room: 庭院, reward: 心气+10, note: 低谷载体，胜=安抚成功 }
+  - { "no": 17, name: "《申报》号外",   type: 纸面, rarity: 普通, era: true,  year: 1900, lv: 7, atk: none,
+      skills: [], spec: "时局·剧情必输战：撑过回合数即剧情推进", room: 仪门·告示壁, reward: "flag:1900低谷", note: 无攻击纯扣心气 }
+  - { "no": 18, name: "《万国公报》",   type: 纸面, rarity: 普通, era: false, year: 1900, lv: 8, atk: zhong,
+      skills: ["马客偲之说：单体西学伤害"], spec: "", room: 藏书楼, reward: 学力+2, note: 1899年首现'马客偲'彩蛋 }
+  - { "no": 19, name: 筹备改制文书,     type: 纸面, rarity: 普通, era: false, year: 1901, lv: 8, atk: zhong,
+      skills: ["改制条陈：单体中学伤害", "章程繁复：我方学力-1"], spec: "", room: 文牍斋, reward: 声望+2, note: 各省设大学堂之议 }
+  - { "no": 20, name: "《天演论》",     type: 纸面, rarity: 普通, era: false, year: 1901, lv: 9, atk: xi,
+      skills: ["物竞天择：单体西学伤害×1.5", "保种图存：群体西学伤害"], spec: "", room: 藏书楼, reward: 学力+2, note: 严复译本1898年刊行 }
+  - { "no": 21, name: 复试·总办亲试,    type: 人形, rarity: 精英, era: false, year: 1897, lv: 2, atk: zhong,
+      skills: ["策问：单体中学伤害×1.5", "观行谊：考察选择题"], spec: "考核型：胜负均入学，败=声望-2", room: 大殿·讲堂, reward: "flag:入学+声望+3", note: 林启面谈 }
+  - { "no": 22, name: "《佩文韵府》",   type: 纸面, rarity: 精英, era: false, year: 1899, lv: 5, atk: zhong,
+      skills: ["巨帙压顶：群体中学伤害", "检字如海：30%单体眩晕"], spec: "", room: 藏书楼, reward: 学力+2, note: 巨帙类坦克怪 }
+  - { "no": 23, name: 望日大课·林启亲试, type: 人形, rarity: 精英, era: false, year: 1899, lv: 5, atk: zhong,
+      skills: ["亲课中学：群体中学伤害", "按旬稽日记：我方学力-1"], spec: "荣誉战：等级=玩家当前等级（动态）", room: 大殿·讲堂, reward: 声望+5, note: 每月望日可触发 }
+  - { "no": 24, name: 流言的茶客们,     type: 人形, rarity: 精英, era: true,  year: 1900, lv: 8, atk: zhong,
+      skills: ["三人成虎：无视防御直扣心气8", "附和：群体中学伤害"], spec: "时局", room: 膳堂, reward: 心气+15, note: 胜=辟谣 }
+  - { "no": 25, name: 心魔·退学之念,    type: 心象, rarity: BOSS, era: true,  year: 1898, lv: null, atk: zhong,
+      skills: ["且归去：40%单体眩晕", "十之一二：群体中学伤害"], spec: "每回合时局直扣心气3", room: 内院舍, reward: "flag:留院", note: 戊戌政变后夜谈触发 }
+  - { "no": 26, name: 士绅门客·甲,      type: 人形, rarity: BOSS, era: false, year: 1901, lv: null, atk: zhong,
+      skills: ["构陷：无视防御扣声望3", "高冠博带：群体中学伤害"], spec: "护卫目标阿声：其心气归零即败", room: 文牍斋外, reward: "flag:阿声留院线", note: 罪辫文事件双BOSS战 }
+  - { "no": 27, name: 士绅门客·乙,      type: 人形, rarity: BOSS, era: false, year: 1901, lv: null, atk: zhong,
+      skills: ["引律：单体中学伤害×1.5", "构陷：无视防御扣声望3"], spec: "护卫目标阿声：其心气归零即败", room: 文牍斋外, reward: "flag:阿声东渡线", note: 罪辫文事件双BOSS战 }
+
+targets:
+  normal_win_min: 90
+  hp_margin: [40, 60]
+  boss_hp_margin: [50, 70]
+
+tuning: {}
+
+iteration_notes:
+  - "【修法C·2026-12-16】发现问题：终局模拟显示BOSS战8.2回合偏拖、阿声倒地率99.6%（1899中期亦93%）——同伴每战必躺。"
+  - "【修法C·改动】①阿声中学隔级+1→每级+1（L10=9）②群体技每3回合冷却③BOSS HP倍率2.0→1.7④新增饭团×2/场回复25。"
+  - "【修法C·复验】BOSS战5.5回合/主角余血62.6%/阿声倒地42.7%；普通战倒地0%；胜率全线100%。终局BOSS后升至L10与主角平级（观感对齐），复验6.7回合/余血56.6%/倒地73.6%（可接受，同伴是被护卫对象）。"

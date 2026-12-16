@@ -1,0 +1,111 @@
+# ============ RPG 关卡数值 config 模板 ============
+# 只填语义与内容；formulas 区数字是已验证骨架，非必要不动。
+# 填完后：py scripts/gen_tables.py --config 本章.yaml --out 输出目录
+
+chapter:
+  name: 第X章·【标题】
+  output: ./out            # 产物输出目录
+
+# ---------- 语义命名（每章换皮） ----------
+semantics:
+  attrs: [中学, 西学]              # 攻防一体双属性
+  hp_name: 心气                    # 生命值
+  ap_name: 学力                    # 行动点，每旬恢复
+  currency_name: 声望              # 成长货币（解锁房间/NPC/结局）
+  hidden_name: 胆识                # 隐藏资源槽（充能终极技）
+  era_label: 时局                  # 无视防御的时代伤害标签
+  item_name: 膳堂饭团              # 战斗内恢复道具
+
+# ---------- 固化骨架（非必要不动） ----------
+formulas:
+  defense_factor: 0.7              # 受伤 = 怪攻 - 我防*0.7，最低1
+  aoe_ratio: 0.7                   # AoE 对每敌伤害比例
+  monster:
+    hp_base: 14
+    hp_per_lv: 4
+    atk_base: 2
+    atk_per_lv: 2
+    elite_hp_mult: 1.9
+    elite_atk_mult: 1.1
+    boss_hp_mult: 1.7              # 已含双人校准，不再叠加队伍系数
+    boss_atk_mult: 1.1
+    boss_level: cap                # cap=当年玩家上限 | 数字=固定等级
+  aoe_cooldown: 3                  # BOSS/精英群体技冷却（回合）
+  dual_compensation:               # 同伴入队后的敌方补偿
+    normal_hp_mult: 1.5            # 或 encounter_scale.normal 允许数量+1
+    elite_hp_mult: 1.3
+    boss_extra: null               # BOSS 不再叠加
+
+encounter_scale:
+  normal: "1-2"
+  elite: 1
+  boss: "1-2"
+
+# ---------- 玩家成长 ----------
+protagonist:
+  name: 主角名
+  level_cap: 10
+  hp: { base: 30, per_lv: 5 }
+  ap_per_cycle: 4
+  choose_focus: true               # 开局双线可选
+  lines:                           # choose_focus:false 时只留第一条
+    - { name: 中学主修, main: 中学, main_at0: 4, main_per_lv: 2,
+        sub: 西学, sub_at0: 3, sub_per_lv: 1 }
+    - { name: 西学主修, main: 西学, main_at0: 4, main_per_lv: 2,
+        sub: 中学, sub_at0: 3, sub_per_lv: 1 }
+  moves:                           # 老式RPG出招表
+    - { name: 中学攻, attr: 中学, mult: 1.0, cost: 0, target: single }
+    - { name: 西学攻, attr: 西学, mult: 0.7, cost: 1, target: all }
+    - { name: 求是之问, attr: both, mult: 2.0, cost: ultimate, target: single, true_damage: true }
+
+companion:                         # 可组队角色，无则 companion: null
+  name: 同伴名
+  join_year: 1899
+  join_lv: 4
+  hp: { at_join: 40, per_lv: 4 }
+  ap_per_cycle: 3
+  stats:
+    - { attr: 西学, at_join: 10, per_lv: 2 }
+    - { attr: 中学, at_join: 3,  per_lv: 1 }   # 铁律1：防御红线！
+  moves:
+    - { name: 中学攻, attr: 中学, mult: 1.0, cost: 0, target: single }
+    - { name: 西学攻, attr: 西学, mult: 1.3, cost: 1, target: single }
+
+battle_item:
+  name: 膳堂饭团
+  per_battle: 2
+  heal: 25
+
+# ---------- 等级节奏 ----------
+level_rhythm:                      # 年份: [玩家最低, 玩家上限]
+  1897: [1, 2]
+  1898: [3, 4]
+  1899: [5, 6]
+  1900: [7, 8]
+  1901: [9, 10]
+
+# ---------- 恢复渠道（写进说明页，纯叙事用） ----------
+recovery_channels:
+  - "膳堂用饭：每旬回30%"
+  - "内院舍夜谈：心气+10"
+  - "家书剧情flag：单次+50%"
+
+# ---------- 怪物清单（数值由公式算，禁止手填） ----------
+# rarity: 普通|精英|BOSS；atk: zhong|xi|none|both；era: 时局标签(true/false)
+# lv 留空则自动 = level_rhythm[year] 的上限（普通取下限+0~1 可手指定）
+monsters:
+  - { "no": 1, name: "《某书》", type: 纸面, rarity: 普通, era: false,
+      year: 1897, lv: 1, atk: xi, skills: [], spec: "",
+      room: 大殿·讲堂, reward: 学力+1, note: 示例, art: "" }
+
+# ---------- 平衡验收线（可调） ----------
+targets:
+  normal_win_min: 90
+  hp_margin: [40, 60]
+  boss_hp_margin: [50, 70]
+
+# ---------- 调参区（sim_check.py 自动调参后写回这里） ----------
+tuning: {}
+
+# ---------- 设计迭代记录（作业素材，每次改动追加四段） ----------
+iteration_notes: []
